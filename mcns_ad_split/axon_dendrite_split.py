@@ -45,6 +45,11 @@ def split_one(sk):
     # for sk in {616959010,624167973}:
     n = navis.read_swc(os.path.join(sk_path, str(sk) + ".swc"))
 
+    # these SWCs carry no navis metadata, so n.id would be a fresh uuid on every
+    # read: write_swc() would name its output after that instead of the bodyid (and
+    # so never overwrite), and navis' error messages would be untraceable
+    n.id = int(sk)
+
     # navis.split_axon_dendrite() refuses neurons with >1 root, so stitch
     # disconnected fragments back together first
     if len(n.root) > 1:
