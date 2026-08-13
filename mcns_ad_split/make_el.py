@@ -205,5 +205,14 @@ def count_syn(short_id):
 if __name__ == "__main__":
     all_ids = meta.bodyid.values
     my_ids = np.array_split(all_ids, world)[rank]
-    
-    pqdm(my_ids, count_syn, n_jobs=112)
+
+    # pqdm returns the exception instead of raising it, so log the failures -
+    # a neuron that errors here silently loses all of its edges
+    results = pqdm(my_ids, count_syn, n_jobs=112)
+    failed = [(sk, repr(r)) for sk, r in zip(my_ids, results) if isinstance(r, Exception)]
+    if failed:
+        os.makedirs(os.path.join(folder, "el_failures"), exist_ok=True)
+        print(f"{len(failed)} of {len(my_ids)} neurons failed, see el_failures/rank{rank}.csv")
+        pd.DataFrame(failed, columns=["bodyid", "error"]).to_csv(
+            os.path.join(folder, "el_failures", f"rank{rank}.csv"), index=False
+        )

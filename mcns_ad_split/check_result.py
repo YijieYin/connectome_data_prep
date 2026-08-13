@@ -111,6 +111,16 @@ check("no neuron errored during the split", len(failed) == 0, f"{len(failed)} fa
 if len(failed):
     print(failed.error.value_counts().head(5).to_string())
 
+el_failed = []
+if os.path.isdir(os.path.join(folder, "el_failures")):
+    for f in os.listdir(os.path.join(folder, "el_failures")):
+        el_failed.append(pd.read_csv(os.path.join(folder, "el_failures", f)))
+el_failed = pd.concat(el_failed) if el_failed else pd.DataFrame(columns=['bodyid', 'error'])
+check("no neuron errored while building the edge lists", len(el_failed) == 0,
+      f"{len(el_failed)} failed")
+if len(el_failed):
+    print(el_failed.error.value_counts().head(5).to_string())
+
 n_seg = len(os.listdir(os.path.join(folder, "seg_indices")))
 one_polarity = one_polarity_seen[0].symmetric_difference(one_polarity_seen[1]) | (
     selected - one_polarity_seen[0] - one_polarity_seen[1])

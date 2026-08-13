@@ -18,8 +18,8 @@ conda activate flyconnectome
 # -mindepth 1 so from_nosplit_syn_count.csv and to_nosplit_syn_count.csv go too
 find /cephfs2/yyin/mcns_ad_split/syn_count/ -mindepth 1 -type f -delete
 find /cephfs2/yyin/mcns_ad_split/{axon_in,axon_out,dendrite_in,dendrite_out,sk_with_connectors} -mindepth 1 -type f -delete
-# split_failures may not exist yet on a first run, hence the 2>/dev/null
-find /cephfs2/yyin/mcns_ad_split/{seg_indices,split_failures} -maxdepth 1 -type f -delete 2>/dev/null
+# split_failures/el_failures may not exist yet on a first run, hence the 2>/dev/null
+find /cephfs2/yyin/mcns_ad_split/{seg_indices,split_failures,el_failures} -maxdepth 1 -type f -delete 2>/dev/null
 
 # stop at the first failing stage: a stage that dies part-way leaves the later
 # ones running on incomplete/stale input, which silently produces wrong results
@@ -42,4 +42,4 @@ time python mcns_ad_split/check_result.py
 # to re-run, first remove all contents of : 
 # 1. folders in syn_count (using `find /cephfs2/yyin/mcns_ad_split/syn_count/ -mindepth 1 -type f -delete`), and
 # 2. folders axon_in, axon_out, dendrite_in, dendrite_out, sk_with_connectors (`find /cephfs2/yyin/mcns_ad_split/{axon_in,axon_out,dendrite_in,dendrite_out,sk_with_connectors} -mindepth 1 -type f -delete`)
-# 3. content of seg_indices and split_failures (`find /cephfs2/yyin/mcns_ad_split/{seg_indices,split_failures} -maxdepth 1 -type f -delete`)
+# 3. content of seg_indices and split_failures (`find /cephfs2/yyin/mcns_ad_split/{seg_indices,split_failures,el_failures} -maxdepth 1 -type f -delete`)
